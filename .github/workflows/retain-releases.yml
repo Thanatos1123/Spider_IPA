@@ -1,0 +1,70 @@
+name: Keep latest Spider releases
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: [updates/spider.json]
+  # Publications made with GITHUB_TOKEN don't trigger release or push events.
+  workflow_run:
+    workflows: ["Publish prepared Spider IPA"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Show changes without deleting releases
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spider-public-release-retention
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    if: >-
+      github.repository == 'Thanatos1123/Spider_IPA' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Retain the two most recently published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          releases=$(gh api --paginate "$api/releases?per_page=100" | jq -cs '
+            add | map(select(.draft == false and .published_at != null))
+            | sort_by(.published_at, .id) | reverse')
+          # One-time transition: retain the existing three until the next publication.
+          if jq -e 'map(.id) == [472265025,472251251,472073798]' <<<"$releases" >/dev/null; then
+            echo "Keeping builds 116, 115 and 113 until the next release."
+            exit 0
+          fi
+          jq -r '.[:2][] | "Keep release ID \(.id)"' <<<"$releases"
+          candidates=$(jq -r '.[2:][].id' <<<"$releases")
+          [[ -n "$candidates" ]] || exit 0
+
+          # Avoid breaking in-app updates if publication was interrupted.
+          current=$(gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/updates/spider.json" |
+            jq -er 'select(.bundleID == "com.localplayer.player") | .url | select(type == "string" and length > 0)')
+          if ! jq -e --arg url "$current" 'any(.[:2][].assets[]; .browser_download_url == $url and .state == "uploaded")' <<<"$releases" >/dev/null; then
+            echo "::error::The active update is missing from the newest two releases. Check updates/spider.json."
+            exit 1
+          fi
+          while read -r id; do
+            [[ "$id" =~ ^[0-9]+$ ]]
+            if [[ "$PREVIEW" == true ]]; then
+              echo "Would remove release ID $id"
+            else
+              gh api --method DELETE "$api/releases/$id"
+              echo "Removed release ID $id"
+            fi
+          done <<<"$candidates"
