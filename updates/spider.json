@@ -1,8 +1,8 @@
 {
   "bundleID": "com.localplayer.player",
-  "build": 116,
-  "name": "Spider Player 0.31.3 (сборка 116)",
-  "url": "https://github.com/Thanatos1123/Spider_IPA/releases/download/spider-build-116/SpiderPlayer.ipa",
-  "size": 3110835,
-  "sha256": "f7ff906bc53616400f5a4879c88b23eddabbdfd45e9388fdd79c292c3ee88c2d"
+  "build": 118,
+  "name": "Spider Player 0.31.5 (сборка 118)",
+  "url": "https://github.com/Thanatos1123/Spider_IPA/releases/download/spider-build-118/SpiderPlayer.ipa",
+  "size": 3161827,
+  "sha256": "de71d45ec9c3fd88464b8d937cc3872d536d66d544de550caa324071d801343c"
 }
