@@ -43,9 +43,9 @@ jobs:
           releases=$(gh api --paginate "$api/releases?per_page=100" | jq -cs '
             add | map(select(.draft == false and .published_at != null))
             | sort_by(.published_at, .id) | reverse')
-          # One-time transition: retain the existing three until the next publication.
-          if jq -e 'map(.id) == [472265025,472251251,472073798]' <<<"$releases" >/dev/null; then
-            echo "Keeping builds 116, 115 and 113 until the next release."
+          # Preserve the three existing releases through the publication of build 118.
+          if jq -e 'all(.[]; .id == 472265025 or .id == 472251251 or .id == 472073798 or .id == 484289604)' <<<"$releases" >/dev/null; then
+            echo "Keeping the existing releases during the build 118 rollout."
             exit 0
           fi
           jq -r '.[:2][] | "Keep release ID \(.id)"' <<<"$releases"
