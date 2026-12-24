@@ -45,7 +45,7 @@ jobs:
             | sort_by(.published_at, .id) | reverse')
           # Preserve rollback build 121 and the other protected releases.
           jq -r '.[:2][] | "Keep release ID \(.id)"' <<<"$releases"
-          candidates=$(jq -r '.[2:][].id | select(. != 484605490 and . != 472251251 and . != 472073798)' <<<"$releases")
+          candidates=$(jq -r '.[2:][].id | select(. != 484605490 and . != 484289604 and . != 472265025 and . != 491067541 and . != 472251251 and . != 472073798)' <<<"$releases")
           [[ -n "$candidates" ]] || exit 0
 
           # Avoid breaking in-app updates if publication was interrupted.
