@@ -43,9 +43,9 @@ jobs:
           releases=$(gh api --paginate "$api/releases?per_page=100" | jq -cs '
             add | map(select(.draft == false and .published_at != null))
             | sort_by(.published_at, .id) | reverse')
-          # Preserve rollback build 121 and the other protected releases.
+          # Preserve rollback build 126 and the other protected releases.
           jq -r '.[:2][] | "Keep release ID \(.id)"' <<<"$releases"
-          candidates=$(jq -r '.[2:][].id | select(. != 484605490 and . != 472251251 and . != 472073798)' <<<"$releases")
+          candidates=$(jq -r '.[2:][].id | select(. != 495620249 and . != 472251251 and . != 472073798)' <<<"$releases")
           [[ -n "$candidates" ]] || exit 0
 
           # Avoid breaking in-app updates if publication was interrupted.
